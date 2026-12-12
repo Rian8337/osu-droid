@@ -57,6 +57,11 @@ enum class MultiplayerServerEvent(val eventName: String) {
     PlayBeatmap("playBeatmap"),
 
     /**
+     * The round was aborted by the room host or a referee.
+     */
+    AbortBeatmap("abortBeatmap"),
+
+    /**
      * Every player finished loading the beatmap of the round.
      */
     AllPlayersBeatmapLoadComplete("allPlayersBeatmapLoadComplete"),
