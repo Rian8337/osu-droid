@@ -151,15 +151,7 @@ class SpectatorDataManager(
             chunkOutput.writeInt(endEventIndex - beginningEventIndex)
 
             for (j in beginningEventIndex until endEventIndex) {
-                val event = events[j]
-
-                chunkOutput.writeFloat(event.time)
-                chunkOutput.writeLong(event.score)
-                chunkOutput.writeInt(event.combo)
-                chunkOutput.writeInt(event.hit300)
-                chunkOutput.writeInt(event.hit100)
-                chunkOutput.writeInt(event.hit50)
-                chunkOutput.writeInt(event.misses)
+                events[j].writeTo(chunkOutput)
             }
         }
 
@@ -256,7 +248,11 @@ class SpectatorDataManager(
             stat.hit300,
             stat.hit100,
             stat.hit50,
-            stat.misses
+            stat.misses,
+            stat.sliderHeadHits,
+            stat.sliderTickHits,
+            stat.sliderRepeatHits,
+            stat.sliderEndHits
         )
 
         synchronized(events) { events.add(event) }

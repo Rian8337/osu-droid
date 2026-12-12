@@ -1,5 +1,7 @@
 package com.rian.spectator
 
+import java.io.DataOutputStream
+
 /**
  * Represents a spectator event.
  */
@@ -44,5 +46,46 @@ data class SpectatorEvent(
      * The number of misses after this event.
      */
     @JvmField
-    val misses: Int
-)
+    val misses: Int,
+
+    /**
+     * The number of slider heads hit after this event.
+     */
+    @JvmField
+    val sliderHeadHits: Int,
+
+    /**
+     * The number of slider ticks hit after this event.
+     */
+    @JvmField
+    val sliderTickHits: Int,
+
+    /**
+     * The number of slider repeats hit after this event.
+     */
+    @JvmField
+    val sliderRepeatHits: Int,
+
+    /**
+     * The number of slider ends hit after this event.
+     */
+    @JvmField
+    val sliderEndHits: Int
+) {
+    /**
+     * Writes this event to [out].
+     */
+    fun writeTo(out: DataOutputStream) {
+        out.writeFloat(time)
+        out.writeLong(score)
+        out.writeInt(combo)
+        out.writeInt(hit300)
+        out.writeInt(hit100)
+        out.writeInt(hit50)
+        out.writeInt(misses)
+        out.writeInt(sliderHeadHits)
+        out.writeInt(sliderTickHits)
+        out.writeInt(sliderRepeatHits)
+        out.writeInt(sliderEndHits)
+    }
+}
