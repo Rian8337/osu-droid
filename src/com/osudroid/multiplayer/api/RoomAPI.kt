@@ -333,6 +333,7 @@ object RoomAPI {
                 on(MultiplayerServerEvent.RoomNameChanged.eventName, roomNameChanged)
                 on(MultiplayerServerEvent.MaxPlayersChanged.eventName, maxPlayersChanged)
                 on(MultiplayerServerEvent.PlayBeatmap.eventName, playBeatmap)
+                on(MultiplayerServerEvent.AbortBeatmap.eventName, abortBeatmap)
                 on(MultiplayerServerEvent.ChatMessage.eventName, chatMessage)
                 on(MultiplayerServerEvent.LiveScoreData.eventName, liveScoreData)
                 on(MultiplayerServerEvent.PlayerJoined.eventName, playerJoined)
