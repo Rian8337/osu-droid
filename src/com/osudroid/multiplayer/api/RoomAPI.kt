@@ -766,13 +766,20 @@ object RoomAPI {
 
     /**
      * Sends spectator data.
+     *
+     * @return `false` if the session is not established, in which case nothing was sent.
      */
     @JvmStatic
     fun submitSpectatorData(data: ByteArray): Boolean {
-        socket?.emit("spectatorData", data) ?: run {
-            Multiplayer.log("WARNING: Tried to emit event 'spectatorData' while socket is null.");
+        val socket = socket
+
+        // A socket that is not established would buffer the data, and lose it if the connection attempt failed.
+        if (socket == null || !transport.isReady) {
+            Multiplayer.log("WARNING: Tried to emit event 'spectatorData' while the session is not established.")
             return false
         }
+
+        socket.emit("spectatorData", data)
 
         Multiplayer.log("EMITTED: spectatorData")
         return true
