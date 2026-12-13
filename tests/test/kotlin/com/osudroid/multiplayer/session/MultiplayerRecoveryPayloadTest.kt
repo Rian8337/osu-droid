@@ -32,7 +32,8 @@ class MultiplayerRecoveryPayloadTest {
                     { "id": 11, "uid": "100", "message": "hello" },
                     { "id": 12, "uid": null, "message": "system message" }
                 ],
-                "latestChatId": 12
+                "latestChatId": 12,
+                "abortedRoundId": 5
             }
             """.trimIndent()
         )
@@ -50,7 +51,8 @@ class MultiplayerRecoveryPayloadTest {
                     scoreReceived = true
                 ),
                 lastResultsRoundId = 6,
-                clientStatus = PlayerStatus.Playing
+                clientStatus = PlayerStatus.Playing,
+                abortedRoundId = 5
             ),
             payload.snapshot
         )
@@ -78,6 +80,7 @@ class MultiplayerRecoveryPayloadTest {
             MultiplayerRecoverySnapshot(roundId = 3, round = null, lastResultsRoundId = null, clientStatus = PlayerStatus.Ready),
             payload.snapshot
         )
+        assertNull(payload.snapshot.abortedRoundId)
         assertNull(payload.lastResultsScores)
         assertTrue(payload.recentChat.isEmpty())
         assertEquals(0, payload.latestChatId)

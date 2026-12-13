@@ -45,7 +45,8 @@ fun JSONObject.toMultiplayerRecoveryPayload(clientStatus: PlayerStatus): Multipl
         roundId = getInt("roundId"),
         round = round,
         lastResultsRoundId = lastResults?.getInt("roundId"),
-        clientStatus = clientStatus
+        clientStatus = clientStatus,
+        abortedRoundId = if (has("abortedRoundId")) getInt("abortedRoundId") else null
     )
 
     return MultiplayerRecoveryPayload(

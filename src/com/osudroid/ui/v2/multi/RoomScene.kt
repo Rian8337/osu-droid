@@ -912,6 +912,7 @@ class RoomScene(
 
             MultiplayerReconcileAction.StartImmediately -> onRoomMatchStart()
             MultiplayerReconcileAction.ApplySkip -> onRoomMatchSkip()
+            MultiplayerReconcileAction.ApplyAbort -> onRoomMatchAbort()
 
             is MultiplayerReconcileAction.JoinRound -> {
                 onRoomMatchPlay(action.roundId)

@@ -41,6 +41,43 @@ class MultiplayerReconciliationTest {
     }
 
     @Test
+    fun `loading or playing applies a missed abort of their round`() {
+        val snapshot = notPlaying(abortedRoundId = 4)
+
+        assertEquals(listOf(ApplyAbort, InvalidateStatus), reconcile(MultiplayerMatchPhase.Loading(4), snapshot, true))
+        assertEquals(listOf(ApplyAbort, InvalidateStatus), reconcile(MultiplayerMatchPhase.Playing(4), snapshot, true))
+    }
+
+    @Test
+    fun `loading or playing keeps their map unless their round was aborted`() {
+        // Their round ended without them, and an earlier one was aborted.
+        val snapshot = notPlaying(abortedRoundId = 3)
+
+        assertEquals(listOf(ReleaseStatusLock), reconcile(MultiplayerMatchPhase.Loading(4), snapshot, true))
+        assertEquals(listOf(ReleaseStatusLock), reconcile(MultiplayerMatchPhase.Playing(4), snapshot, true))
+    }
+
+    @Test
+    fun `loading or playing applies a missed abort before handling the round started since`() {
+        assertEquals(
+            listOf(ApplyAbort, JoinRound(5)),
+            reconcile(MultiplayerMatchPhase.Playing(4), playing(5, progress(), abortedRoundId = 4), true)
+        )
+        assertEquals(
+            listOf(ApplyAbort, SitOut),
+            reconcile(MultiplayerMatchPhase.Loading(4), playing(5, progress(allLoaded = true), abortedRoundId = 4), true)
+        )
+    }
+
+    @Test
+    fun `results of an aborted round have nothing to stop`() {
+        assertEquals(
+            listOf(ReleaseStatusLock),
+            reconcile(MultiplayerMatchPhase.Results(4, true), notPlaying(abortedRoundId = 4), true)
+        )
+    }
+
+    @Test
     fun `room that sat out the active round invalidates status`() {
         assertEquals(
             listOf(InvalidateStatus),
@@ -225,13 +262,15 @@ class MultiplayerReconciliationTest {
     private fun notPlaying(
         roundId: Int = 4,
         lastResultsRoundId: Int? = null,
-        clientStatus: PlayerStatus = PlayerStatus.NotReady
-    ) = MultiplayerRecoverySnapshot(roundId, null, lastResultsRoundId, clientStatus)
+        clientStatus: PlayerStatus = PlayerStatus.NotReady,
+        abortedRoundId: Int? = null
+    ) = MultiplayerRecoverySnapshot(roundId, null, lastResultsRoundId, clientStatus, abortedRoundId)
 
     private fun playing(
         roundId: Int,
         round: MultiplayerRoundProgress = progress(),
         lastResultsRoundId: Int? = null,
-        clientStatus: PlayerStatus = PlayerStatus.Playing
-    ) = MultiplayerRecoverySnapshot(roundId, round, lastResultsRoundId, clientStatus)
+        clientStatus: PlayerStatus = PlayerStatus.Playing,
+        abortedRoundId: Int? = null
+    ) = MultiplayerRecoverySnapshot(roundId, round, lastResultsRoundId, clientStatus, abortedRoundId)
 }

@@ -32,6 +32,11 @@ sealed interface MultiplayerReconcileAction {
     data object ApplySkip : MultiplayerReconcileAction
 
     /**
+     * Apply the abort of the round the client is still loading or playing.
+     */
+    data object ApplyAbort : MultiplayerReconcileAction
+
+    /**
      * Join the given round that is still loading.
      */
     data class JoinRound(val roundId: Int) : MultiplayerReconcileAction
@@ -53,6 +58,15 @@ sealed interface MultiplayerReconcileAction {
 internal fun reconcile(phase: MultiplayerMatchPhase, snapshot: MultiplayerRecoverySnapshot, hasBeatmap: Boolean): List<MultiplayerReconcileAction> {
     val round = snapshot.round
     val phaseRoundId = phase.roundId
+
+    val isInRound = phase is MultiplayerMatchPhase.Loading || phase is MultiplayerMatchPhase.Playing
+
+    if (isInRound && snapshot.abortedRoundId == phaseRoundId) {
+        // Past the abort, the client is in the room like any other. The abort must be applied
+        // first, as it returns the session to the room, which would undo a join made before it.
+        return listOf(MultiplayerReconcileAction.ApplyAbort) +
+            reconcile(MultiplayerMatchPhase.InRoom(phaseRoundId), snapshot, hasBeatmap)
+    }
 
     // Previous results are only shown if the client is on a results screen without a leaderboard that matches the
     // last results the server holds.

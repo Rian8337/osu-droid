@@ -26,10 +26,12 @@ data class MultiplayerRoundProgress(
  * @property round The progress of the current round. This is non-null if and only if the room is playing.
  * @property lastResultsRoundId The ID of the last round whose results are available, if any.
  * @property clientStatus The server-side status of this client.
+ * @property abortedRoundId The ID of the last round that was aborted, if any.
  */
 data class MultiplayerRecoverySnapshot(
     val roundId: Int,
     val round: MultiplayerRoundProgress?,
     val lastResultsRoundId: Int?,
-    val clientStatus: PlayerStatus
+    val clientStatus: PlayerStatus,
+    val abortedRoundId: Int? = null
 )
