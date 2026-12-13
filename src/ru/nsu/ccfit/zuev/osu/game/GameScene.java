@@ -1618,6 +1618,11 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
         if (isHUDEditorMode) {
             ToastLogger.showText(R.string.hudEditor_back_for_menu, false);
         }
+
+        // Every player may have skipped while the loading screen was still up.
+        if (Multiplayer.isMultiplayer && Multiplayer.session.takeHeldSkip()) {
+            skip();
+        }
     }
 
     public Color4 getComboColor(HitObject hitObject) {
